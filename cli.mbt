@@ -30,6 +30,7 @@ priv enum CliRequest {
   Bump(Array[String])
   Evol(EvolConfig)
   Pin(Array[String])
+  Fix
   Toolchain(String)
   Preferences(PreferencesRequest)
 }
@@ -106,6 +107,7 @@ fn CliRequest::from_matches(
     "bump" => Bump(submatches.values.get("path").unwrap_or(["."]))
     "evol" => decode_evol_request(submatches)
     "pin" => Pin(submatches.values.get("path").unwrap_or(["."]))
+    "fix" => Fix
     "toolchain" => {
       guard @core.matched_value(submatches, "version") is Some(version) else {
         raise @core.cli_error("missing required argument: version")
@@ -131,6 +133,10 @@ fn cli_commands() -> Array[@argparse.Command] {
     @core.bump_command(),
     @core.evol_command(),
     @core.pin_command(),
+    @argparse.Command(
+      "fix",
+      about="Fix and format the MoonBit project and its .mbtx scripts.",
+    ),
     @argparse.Command(
       "toolchain",
       about="Install a specified MoonBit toolchain version.",
