@@ -9,11 +9,7 @@ Momoka is a single MoonBit module, `kokic/momoka`, with two packages:
 | `.`       | `kokic/momoka`      | `native`, `wasm` | shared CLI                 |
 | `core`    | `kokic/momoka/core` | any              | shared pure logic, no I/O  |
 
-`core` holds the shared templates, settings resolution, and CLI definitions. The
-CLI shares argument parsing and project creation across both targets. Native
-builds read and save preferences in `~/.momoka/preferred.json`; wasm builds use
-only command-line arguments and built-in defaults. Conditional compilation
-excludes preference file access and native-only commands from wasm builds.
+`core` holds the shared templates, settings resolution, and CLI definitions. The CLI shares argument parsing and project creation across both targets. Native builds read and save preferences in `~/.momoka/preferred.json`; wasm builds use only command-line arguments and built-in defaults. Conditional compilation excludes preference file access and native-only commands from wasm builds.
 
 ```sh
 moon run --target native . -- --help
@@ -63,30 +59,19 @@ momoka stable
 momoka nightly
 ```
 
-`upgrade`, `bump`, and `evol` look for `moon.mod` in each directory. When it is
-missing, they read `moon.work` and process every `members` entry as a module.
+`upgrade`, `bump`, and `evol` look for `moon.mod` in each directory. When it is missing, they read `moon.work` and process every `members` entry as a module.
 
-`evol` treats all selected modules as one repository, whether selected explicitly
-or through `moon.work`. If any dependency changes, it bumps every selected module.
-It checks all selected modules before making a single commit at the repository
-root. With `--orphan`, each module is treated as a separate repository: only its
-own dependency changes trigger a bump, and a failure does not prevent other
-modules from being processed and committed. The command exits with an error if
-any module failed. With `--pr`, each successful PR creation is followed by
-`git checkout main`.
+`evol` treats all selected modules as one repository, whether selected explicitly or through `moon.work`. If any dependency changes, it bumps every selected module. It checks all selected modules before making a single commit at the repository root. With `--orphan`, each module is treated as a separate repository: only its own dependency changes trigger a bump, and a failure does not prevent other modules from being processed and committed. The command exits with an error if any module failed. With `--pr`, each successful PR creation is followed by `git checkout main`.
 
 ## WASM
 
-The `wasm` build supports `new` and `init` only. It never reads or writes
-`~/.momoka`; pass everything on the command line. `--username` falls back to
-`guest` when omitted.
+The `wasm` build supports `new` and `init` only. It never reads or writes `~/.momoka`; pass everything on the command line. `--username` falls back to `guest` when omitted.
 
 ```sh
 moon run --target wasm . -- new your-great-project --username alice --license MIT
 ```
 
-Run wasm builds with MoonBit's runtime (`moon run` / `moonrun`); the async
-library requires MoonBit host functions beyond standard WASI.
+Run wasm builds with MoonBit's runtime (`moon run` / `moonrun`); the async library requires MoonBit host functions beyond standard WASI.
 
 ## Help
 
@@ -113,16 +98,6 @@ Options:
   -V, --version  Show version information.
 ```
 
-`momoka toolchain <version>` passes the version to the official MoonBit installer.
-Use `latest` for the stable release or `nightly` for the nightly build;
-`momoka stable` and `momoka nightly` remain shortcuts.
+`momoka toolchain <version>` passes the version to the official MoonBit installer. Use `latest` for the stable release or `nightly` for the nightly build; `momoka stable` and `momoka nightly` remain shortcuts.
 
-The command list above is for native builds. Use `momoka help <command>` (or
-`momoka <command> --help`) for subcommand
-details. Both `new` and `init` support `--username` (`-u`), `--license` (`-l`),
-`--host`, and `--target` (`-t`). These options override the saved preferences for
-the current invocation without changing them. License, host, and target fall
-back to `Apache-2.0`, `github.com`, and `native`. Without `--username` or a saved
-username, Momoka prompts for one and saves it for future use. Use `momoka cfg`
-to configure default username, license, host, and target; press Enter to keep an
-existing value. Use `momoka cfg --show` to display all saved preferences.
+The command list above is for native builds. Use `momoka help <command>` (or `momoka <command> --help`) for subcommand details. Both `new` and `init` support `--username` (`-u`), `--license` (`-l`), `--host`, and `--target` (`-t`). These options override the saved preferences for the current invocation without changing them. License, host, and target fall back to `Apache-2.0`, `github.com`, and `native`. Without `--username` or a saved username, Momoka prompts for one and saves it for future use. Use `momoka cfg` to configure default username, license, host, and target; press Enter to keep an existing value. Use `momoka cfg --show` to display all saved preferences.

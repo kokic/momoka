@@ -1,47 +1,53 @@
 ---
 name: momoka
-description: Create or initialize MoonBit modules, upgrade their dependencies, bump module versions, configure defaults, or install MoonBit toolchains using Momoka through moonx.
+description: Use Momoka via moonx to create and maintain MoonBit modules, fix and format MoonBit code, or install MoonBit toolchains.
 ---
 
 # Momoka
 
-| Command | Use |
-| --- | --- |
-| `moonx kokic/momoka -- new <path>` | Create a module in a new directory. |
-| `moonx kokic/momoka -- init [path]` | Initialize an existing directory; defaults to `./`. |
-| `moonx kokic/momoka -- upgrade [path...]` | Upgrade dependencies to their latest versions in one or more module directories; defaults to `./`. |
-| `moonx kokic/momoka -- bump [path...]` | Increment the patch version in `moon.mod` for one or more module directories; defaults to `./`. |
-| `moonx kokic/momoka -- evol [path...]` | Upgrade and check modules as one repository; any dependency change bumps all selected modules, and all checks must pass before one commit. Add `--orphan` for independent repositories, or `--pr` to push a branch, open a draft PR, and return to `main`. Defaults to `./`. |
-| `moonx kokic/momoka -- pin [path...]` | Run `git add .`, commit `chore: snapshot update`, and `git push` for one or more module directories; defaults to `./`. |
-| `moonx kokic/momoka -- cfg` | Configure saved defaults interactively. |
-| `moonx kokic/momoka -- cfg --show` | Print saved defaults. |
-| `moonx kokic/momoka -- toolchain <version>` | Install a specified MoonBit toolchain version; accepts `latest` or `nightly` too. |
-| `moonx kokic/momoka -- stable` | Install the stable MoonBit toolchain. |
-| `moonx kokic/momoka -- nightly` | Install the nightly MoonBit toolchain. |
+Run subcommands with `moonx kokic/momoka -- <command>`. Use `--help` after a subcommand to see its options.
 
-`new` and `init` derive the module name from the username and directory basename. They reject existing output files; do not delete those files to force initialization. `upgrade`, `bump`, and `evol` process directories in the supplied order. When a directory has no `moon.mod`, they read its `moon.work` and process every `members` entry as a module instead. `bump` reads `version = "x.y.z"` from `moon.mod` and increments `z`; it processes directories in the supplied order and leaves every other line unchanged. `evol` treats selected modules as one repository: any dependency change bumps all selected modules, then all must pass `moon check` before a single commit at the repository root. `--orphan` treats each module as a separate repository, bumps only when its own dependencies changed, continues after failures, and exits with an error if any module failed. Successful checks forward their output. `evol` stages all changes and commits `chore: update dependencies and bump module patch versions`. With `--pr`, it commits only when dependencies changed: it creates and checks out `update-dependencies` before bumping, then pushes that branch and opens a draft pull request with the same title. After successful PR creation it checks out `main`. `pin` stages all changes, creates a `chore: snapshot update` commit, and pushes.
+## Create or initialize a module
 
-## Module options
+- `new <path>` creates a module in a new directory.
+- `init [path]` initializes an existing directory. Omit the path to use `.`.
 
-Pass these options to `new` or `init`:
+The module name comes from the username and directory basename. Momoka refuses to overwrite existing files; do not delete them to force initialization.
 
-| Option | Meaning | Built-in fallback |
+| Option | Purpose | Fallback if not saved |
 | --- | --- | --- |
 | `--username`, `-u` | Module owner and repository username | Prompt and save |
-| `--license`, `-l` | Module license identifier | `Apache-2.0` |
+| `--license`, `-l` | License identifier | `Apache-2.0` |
 | `--host` | Repository hosting domain | `github.com` |
-| `--target`, `-t` | Generated module's preferred target | `native` |
+| `--target`, `-t` | Preferred MoonBit target | `native` |
 
-Omitted options use saved preferences from `~/.momoka/preferred.json`, then
-the built-in fallbacks above.
+Explicit options override `~/.momoka/preferred.json` for that run. Use `cfg` to edit saved defaults interactively, or `cfg --show` to print them.
 
-## SeekMoon sandbox
-
-Commands such as `moonx kokic/momoka -- cfg` that write outside the module
-directory are rejected. Pass equivalent options directly
-to `new` or `init` instead of saving preferences. Explicitly supply `--username`
-to avoid prompting for and saving a username to `~/.momoka/preferred.json`.
+In the SeekMoon sandbox, writes outside the module directory are blocked. Pass options to `new` or `init` instead of running `cfg`. Always pass `--username` there to avoid the prompt and home-directory write.
 
 ```sh
-moonx kokic/momoka -- init ./mod --username alice --license MIT --host github.com --target native
+moonx kokic/momoka -- init ./mod --username alice --license MIT
 ```
+
+## Fix and format a project
+
+From the project directory, run `moonx kokic/momoka -- fix` without path arguments. It runs `moon fix` and then `moon fmt` for the project. It then recursively finds `.mbtx` scripts and runs the same pair on each script by path. The scan skips `.git`, `.mooncakes`, `_build`, and symlinks. The command stops at the first failure.
+
+## Maintain modules and repositories
+
+`upgrade`, `bump`, and `evol` take module directory paths in the supplied order and default to `.`. If a directory has no `moon.mod`, they use its `moon.work` members instead.
+
+- `upgrade [path...]` updates dependencies to their latest versions.
+- `bump [path...]` increments the patch component of `version = "x.y.z"` in `moon.mod`.
+- `evol [path...]` upgrades dependencies. If any dependency version changes, it bumps every selected module. It runs `moon check` for all selected modules before staging changes at the repository root. If changes are staged, it commits them as `chore: update dependencies and bump module patch versions`.
+  - `--orphan` treats each module as a separate repository. It bumps only modules whose own dependencies changed, continues after failures, and exits with an error if any module failed.
+  - `--pr` commits only when dependency versions changed. It creates and pushes `update-dependencies`, opens a draft PR, and checks out `main` after the PR is created.
+- `pin [path...]` runs `git add .`, commits `chore: snapshot update`, and runs `git push` in each supplied directory. Omit paths to use `.`.
+
+`evol` and `pin` can include existing local changes in their commits. Review those changes before running either command.
+
+## Install a MoonBit toolchain
+
+- `toolchain <version>` installs a specific version using the official installer.
+- `stable` installs the stable release, like `toolchain latest`.
+- `nightly` installs the nightly build, like `toolchain nightly`.
