@@ -1,5 +1,5 @@
 ///|
-pub const VERSION : String = "0.7.2"
+pub const VERSION : String = "0.7.5"
 
 ///|
 pub const DEFAULT_LICENSE : String = "Apache-2.0"
