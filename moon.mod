@@ -4,7 +4,6 @@ version = "0.7.6"
 
 import {
   "moonbitlang/x@0.5.9",
-  "moonbitlang/async@0.22.11",
   "moonbit-community/chalk@0.0.1",
 }
 

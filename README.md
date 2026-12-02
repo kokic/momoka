@@ -71,7 +71,7 @@ The `wasm` build supports `new` and `init` only. It never reads or writes `~/.mo
 moon run --target wasm . -- new your-great-project --username alice --license MIT
 ```
 
-Run wasm builds with MoonBit's runtime (`moon run` / `moonrun`); the async library requires MoonBit host functions beyond standard WASI.
+Run wasm builds with MoonBit's runtime (`moon run` / `moonrun`); `moonbitlang/core/async` uses MoonBit host functions beyond standard WASI.
 
 ## Help
 

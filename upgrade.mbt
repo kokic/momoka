@@ -67,7 +67,7 @@ async fn upgrade_module(
     catch {
       err => Err("\{err}")
     } noraise {
-      status => Ok(status)
+      result => Ok(result.exit_code)
     }
     guard upgrade_outcome_message(name, outcome) is Some(failure) else {
       let updated = read_moon_mod(moon_mod_path)

@@ -10,7 +10,7 @@ async fn run_install_request(version : String) -> Unit raise @core.CliError {
 ///|
 async fn install_toolchain(version : String) -> Int32 raise Error {
   let extra_env = { "MOONBIT_INSTALL_VERSION": version }
-  if @async.platform is Windows {
+  let result = if @async.platform is Windows {
     @process.run(
       "powershell",
       [
@@ -27,4 +27,5 @@ async fn install_toolchain(version : String) -> Int32 raise Error {
       extra_env~,
     )
   }
+  result.exit_code
 }

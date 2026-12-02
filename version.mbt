@@ -1,6 +1,6 @@
 ///|
 async test {
-  let moon_mod = @fs.read_file("./moon.mod").text() catch {
+  let moon_mod = @fs.read_text("./moon.mod") catch {
     err => fail("failed to read ./moon.mod: \{Repr(err)}")
   }
   let version_line = "version = \"\{@core.VERSION}\""

@@ -71,13 +71,13 @@ async fn PreferredConfig::load(
   preferred_file : String,
 ) -> PreferredConfig raise @core.CliError {
   guard path_exists(preferred_file) else { PreferredConfig::empty() }
-  let content = @fs.read_file(preferred_file) catch {
+  let content = @fs.read_binary(preferred_file) catch {
     err =>
       raise @core.cli_error(
         "failed to read preferences \{preferred_file}: \{Repr(err)}",
       )
   }
-  let text = content.text() catch {
+  let text = @utf8.decode(content) catch {
     err =>
       raise @core.cli_error(
         "failed to decode preferences \{preferred_file}: \{Repr(err)}",

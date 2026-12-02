@@ -1,7 +1,8 @@
 ///|
 async fn read_line_from_stdin() -> String? raise @core.CliError {
-  @stdio.stdin.read_until("\n") catch {
-    err => raise @core.cli_error("failed to read input from stdin: \{(err)}")
+  @stdio.stdin.text.read_line() catch {
+    err =>
+      raise @core.cli_error("failed to read input from stdin: \{Repr(err)}")
   }
 }
 
@@ -36,10 +37,10 @@ async fn ensure_dir_recursive(path : String) -> Unit raise @core.CliError {
 
 ///|
 async fn read_string_file(path : String) -> String raise @core.CliError {
-  let content = @fs.read_file(path) catch {
+  let content = @fs.read_binary(path) catch {
     err => raise @core.cli_error("failed to read \{path}: \{err}")
   }
-  content.text() catch {
+  @utf8.decode(content) catch {
     err => raise @core.cli_error("failed to decode \{path}: \{Repr(err)}")
   }
 }
@@ -52,7 +53,7 @@ async fn write_new_string_file(
   guard !path_exists(path) else {
     raise @core.cli_error("file already exists: \{path}")
   }
-  @fs.write_file(path, content, create_mode=CreateNew) catch {
+  @fs.write_text(path, content, create_mode=CreateNew) catch {
     err => raise @core.cli_error("failed to write file \{path}: \{(err)}")
   }
 }
@@ -62,7 +63,7 @@ async fn write_or_truncate_string_file(
   path : String,
   content : String,
 ) -> Unit raise @core.CliError {
-  @fs.write_file(path, content, create_mode=CreateOrTruncate) catch {
+  @fs.write_text(path, content, create_mode=CreateOrTruncate) catch {
     err => raise @core.cli_error("failed to write file \{path}: \{(err)}")
   }
 }

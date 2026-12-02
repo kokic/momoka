@@ -54,22 +54,24 @@ async fn evolve_repository(
 
 ///|
 async fn repository_dir(module_dir : String) -> String raise @core.CliError {
-  let (status, output) = @process.collect_stdout(
+  let result = @process.run(
     "git",
     ["rev-parse", "--show-toplevel"],
     cwd=module_dir,
+    stdout=Collect,
   ) catch {
     err =>
       raise @core.cli_error(
         "failed to locate repository for \{module_dir}: \{err}",
       )
   }
+  let status = result.exit_code
   guard status == 0 else {
     raise @core.cli_error(
       "`git rev-parse --show-toplevel` failed in \{module_dir} with exit code \{status}",
     )
   }
-  let path = output.text() catch {
+  let path = result.stdout_text() catch {
     err =>
       raise @core.cli_error(
         "failed to decode repository path for \{module_dir}: \{err}",
@@ -83,9 +85,10 @@ async fn check_modules(
   module_dirs : ArrayView[String],
 ) -> Unit raise @core.CliError {
   for module_dir in module_dirs {
-    let status = @process.run("moon", ["check"], cwd=module_dir) catch {
+    let result = @process.run("moon", ["check"], cwd=module_dir) catch {
       err => raise @core.cli_error("failed to run `moon check`: \{err}")
     }
+    let status = result.exit_code
     guard status == 0 else {
       raise @core.cli_error("`moon check` failed with exit code \{status}")
     }
@@ -127,7 +130,7 @@ async fn commit_repository(
 
 ///|
 async fn has_staged_changes(project_dir : String) -> Bool raise @core.CliError {
-  let status = @process.run(
+  let result = @process.run(
     "git",
     ["diff", "--cached", "--quiet"],
     cwd=project_dir,
@@ -135,10 +138,10 @@ async fn has_staged_changes(project_dir : String) -> Bool raise @core.CliError {
     err =>
       raise @core.cli_error("failed to run `git diff --cached --quiet`: \{err}")
   }
-  match status {
+  match result.exit_code {
     0 => false
     1 => true
-    _ =>
+    status =>
       raise @core.cli_error(
         "`git diff --cached --quiet` failed with exit code \{status}",
       )
