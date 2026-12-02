@@ -5,7 +5,7 @@ import {
   "moonbitlang/core/argparse",
   "moonbitlang/core/async/stdio",
   "moonbitlang/core/async/process",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
   "moonbitlang/core/async",
   "moonbitlang/core/async/fs",
   "moonbitlang/core/encoding/utf8",

@@ -1,4 +1,4 @@
 import {
   "moonbitlang/core/argparse",
-  "moonbitlang/x/path",
+  "moonbitlang/core/path",
 }
