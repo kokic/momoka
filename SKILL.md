@@ -35,7 +35,7 @@ From the project directory, run `moonx kokic/momoka -- fix` without path argumen
 
 ## Maintain modules and repositories
 
-`upgrade`, `bump`, and `evol` take module directory paths in the supplied order and default to `.`. If a directory has no `moon.mod`, they use its `moon.work` members instead.
+`upgrade`, `bump`, and `evol` take module directory paths in the supplied order and default to `.`. They use `moon.work` members when present, and fall back to `moon.mod` only when there is no `moon.work`.
 
 - `upgrade [path...]` updates dependencies to their latest versions.
 - `bump [path...]` increments the patch component of `version = "x.y.z"` in `moon.mod`.

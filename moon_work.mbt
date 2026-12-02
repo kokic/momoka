@@ -50,17 +50,17 @@ async fn resolve_module_dirs(
 async fn resolve_project_module_dirs(
   project_dir : String,
 ) -> Array[String] raise @core.CliError {
-  if path_exists(project_file_path(project_dir, "moon.mod")) {
-    return [project_dir]
-  }
   let moon_work_path = project_file_path(project_dir, "moon.work")
-  guard path_exists(moon_work_path) else {
+  if path_exists(moon_work_path) {
+    let members = read_moon_work_members(moon_work_path)
+    return members.map(member_path => {
+      @path.Path::normalize(@path.Path::join(project_dir, member_path)).to_string()
+    })
+  }
+  guard path_exists(project_file_path(project_dir, "moon.mod")) else {
     raise @core.cli_error(
       "neither moon.mod nor moon.work found in \{project_dir}",
     )
   }
-  let members = read_moon_work_members(moon_work_path)
-  members.map(member_path => {
-    @path.Path::normalize(@path.Path::join(project_dir, member_path)).to_string()
-  })
+  [project_dir]
 }

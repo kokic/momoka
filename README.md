@@ -59,7 +59,7 @@ momoka stable
 momoka nightly
 ```
 
-`upgrade`, `bump`, and `evol` look for `moon.mod` in each directory. When it is missing, they read `moon.work` and process every `members` entry as a module.
+`upgrade`, `bump`, and `evol` prefer `moon.work` over `moon.mod` in each directory. When `moon.work` exists, they process its `members` in order; include `"."` to process the root module as well. Without `moon.work`, they process the directory's `moon.mod`.
 
 `evol` treats all selected modules as one repository, whether selected explicitly or through `moon.work`. If any dependency changes, it bumps every selected module. It checks all selected modules before making a single commit at the repository root. With `--orphan`, each module is treated as a separate repository: only its own dependency changes trigger a bump, and a failure does not prevent other modules from being processed and committed. The command exits with an error if any module failed. With `--pr`, each successful PR creation is followed by `git checkout main`.
 
